@@ -190,3 +190,22 @@ html.lenis,html.lenis body{height:auto}
 .rb-fill{height:100%;background:var(--accent);border-radius:99px;transition:width .35s}
 .rb-row.safe-mode .rb-fill{background:var(--ok)}
 .src-foot{margin-top:12px;font-size:.75rem;color:var(--muted)}
+
+/* Mobile & Tablet Responsive Polish */
+@media (max-width:900px){
+  .stage{position:static;padding:16px}
+  .stream-list{max-height:320px}
+}
+@media (max-width:700px){
+  .topbar-in{padding:8px 12px;gap:8px}
+  .live-pill{display:none}
+  .top-actions{gap:6px}
+  .top-actions #quizOpenBtn,.top-actions #sosOpenBtn{display:none}
+  .intro-strip{padding:10px 0 14px}
+  .controls-rail{flex-direction:column;align-items:stretch}
+  .search-wrap{flex:1 1 100%;min-width:0}
+  .radar-card{padding:14px}
+  .radar-svg-wrap{padding:0 10px}
+  .rb-row{grid-template-columns:115px 1fr 42px;font-size:.76rem}
+  .shell{padding:12px 12px 84px}
+}

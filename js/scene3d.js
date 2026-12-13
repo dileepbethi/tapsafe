@@ -1,7 +1,7 @@
 (function(){
 const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cv = $('gl'), story = $('story');
-$('scamCount').textContent = SCAMS.length;
+if ($('scamCount')) $('scamCount').textContent = SCAMS.length;
 const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('in', e.isIntersecting)), {threshold:.3});
 document.querySelectorAll('.panel').forEach(p => io.observe(p));
 $('streamList').setAttribute('data-lenis-prevent','');

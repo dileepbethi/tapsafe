@@ -240,7 +240,7 @@ $('osSeg').addEventListener('click', e => {
 });
 $('streamList').addEventListener('click', e => {
   const b = e.target.closest('[data-id]'); if (!b) return;
-  S.selId = +b.dataset.id; renderStream();
+  S.selId = +b.dataset.id; renderStream(); if (window.innerWidth <= 900) $('stagePanel').scrollIntoView({behavior:'smooth', block:'start'});
 });
 $('searchInput').addEventListener('input', e => { S.q = e.target.value; renderStream(); });
 $('modeSimple').onclick = () => { S.mode = 'simple'; renderAll(); };
