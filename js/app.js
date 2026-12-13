@@ -4,6 +4,21 @@ const S = {
 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const sf = (s, k) => (typeof SCAM_I18N !== 'undefined' && SCAM_I18N[S.lang] && SCAM_I18N[S.lang][s.id] && SCAM_I18N[S.lang][s.id][k]) || s[k];
+function renderStory(){
+  const arr = (typeof STORY_I18N !== 'undefined' && STORY_I18N[S.lang]) || (typeof STORY_I18N !== 'undefined' && STORY_I18N.en);
+  if (!arr) return;
+  document.querySelectorAll('#story .panel').forEach((p, i) => {
+    const d = arr[i]; if (!d) return;
+    const k = p.querySelector('.kick'), h = p.querySelector('h1,h2'), ps = p.querySelectorAll('p:not(.kick):not(.hint)'), b = p.querySelector('.cta-row a'), ht = p.querySelector('.hint');
+    if (k) k.textContent = d.k;
+    if (h) h.textContent = d.h;
+    if (ps[0]) ps[0].textContent = d.p;
+    if (ps[1]) ps[1].textContent = '';
+    if (b && d.b) b.textContent = d.b;
+    if (ht && d.hint) ht.textContent = d.hint;
+  });
+}
 const t = k => (UI[S.lang] && UI[S.lang][k]) || UI.en[k];
 
 function showToast(msg){
@@ -46,7 +61,7 @@ function renderStream(){
   if (!list.some(x => x.id === S.selId)) S.selId = list[0].id;
   $('streamList').innerHTML = list.map(s => {
     const pObj = PERSONAS.find(p => p.id === s.persona);
-    const title = (S.lang === 'te' && s.title_te) ? s.title_te : s.title;
+    const title = sf(s, 'title');
     return `<button class="s-item ${s.id===S.selId?'active':''}" data-id="${s.id}">
       <div class="s-ico">${s.icon}</div>
       <div class="s-meta">
@@ -65,7 +80,7 @@ function renderStream(){
 function renderStage(s){
   if (!s) return;
   const pObj = PERSONAS.find(p => p.id === s.persona);
-  const title = (S.lang === 'te' && s.title_te) ? s.title_te : s.title;
+  const title = sf(s, 'title');
   const osLabel = s.os.map(o => o==='android' ? '🤖 Android' : '🍎 iOS').join(' · ');
   const waText = encodeURIComponent(`⚠️ Scam Alert: ${s.title}\n❌ ${s.dont}\n✅ ${s.do}\n🚨 If scammed, call 1930.`);
   $('stagePanel').innerHTML = `
@@ -94,20 +109,20 @@ function renderStage(s){
           <div>${esc(s.mockText).replace(/\n/g,'<br>')}</div>
           <div class="msg-cta">${esc(s.mockCta)}</div>
         </div>
-        <div class="phone-warn"><span>💡</span><span>${esc(s.mockWarn)}</span></div>
+        <div class="phone-warn"><span>💡</span><span>${esc(sf(s,'warn'))}</span></div>
       </div>
 
       <div class="journey">
-        <div class="j-step"><small>${esc(t('entry'))}</small>${esc(s.entry)}</div>
-        <div class="j-step"><small>${esc(t('loss'))}</small>${esc(s.loss)}</div>
+        <div class="j-step"><small>${esc(t('entry'))}</small>${esc(sf(s,'entry'))}</div>
+        <div class="j-step"><small>${esc(t('loss'))}</small>${esc(sf(s,'loss'))}</div>
         <div class="j-pair">
-          <div class="j-step dont"><small>${esc(t('dont'))}</small>${esc(s.dont)}</div>
-          <div class="j-step do"><small>${esc(t('do'))}</small>${esc(s.do)}</div>
+          <div class="j-step dont"><small>${esc(t('dont'))}</small>${esc(sf(s,'dont'))}</div>
+          <div class="j-step do"><small>${esc(t('do'))}</small>${esc(sf(s,'do'))}</div>
         </div>
         ${S.mode==='tech' ? `
           <div class="tech-box">
-            <small>${esc(t('how'))}</small>${esc(s.tech)}
-            <small style="margin-top:10px">${esc(t('chk'))}</small>${esc(s.chk)}
+            <small>${esc(t('how'))}</small>${esc(sf(s,'tech'))}
+            <small style="margin-top:10px">${esc(t('chk'))}</small>${esc(sf(s,'chk'))}
           </div>
         ` : ''}
       </div>
@@ -115,7 +130,7 @@ function renderStage(s){
   `;
   $('speakBtn').onclick = () => {
     try {
-      const u = new SpeechSynthesisUtterance(`${title}. ${s.entry} ${s.dont} ${s.do}`);
+      const u = new SpeechSynthesisUtterance(`${title}. ${sf(s,'entry')} ${sf(s,'dont')} ${sf(s,'do')}`);
       u.lang = S.lang === 'te' ? 'te-IN' : S.lang === 'hi' ? 'hi-IN' : 'en-IN';
       speechSynthesis.cancel();
       speechSynthesis.speak(u);
@@ -137,6 +152,8 @@ function renderAll(){
   $('sosBtnTxt').textContent = t('sosBtn');
   renderPersonas();
   renderStream();
+  renderStory();
+  if (typeof drawRadar === 'function') drawRadar();
   renderStory();
   if (typeof drawRadar === 'function') drawRadar();
 }
@@ -184,7 +201,7 @@ function openQuiz(){
     $('retryQuiz').onclick = () => { qi = 0; qScore = 0; openQuiz(); };
     return;
   }
-  const cur = QUIZ[qi]; const qLoc = (typeof QUIZ_I18N !== 'undefined' && QUIZ_I18N[S.lang] && QUIZ_I18N[S.lang][qi]) || cur;
+  const cur = QUIZ[qi]; const qLoc = (typeof QUIZ_I18N !== 'undefined' && QUIZ_I18N[S.lang] && QUIZ_I18N[S.lang][qi]) || cur; const qLoc = (typeof QUIZ_I18N !== 'undefined' && QUIZ_I18N[S.lang] && QUIZ_I18N[S.lang][qi]) || cur;
   $('modalBody').innerHTML = `
     <div class="dlg-h"><h3>🎯 Question ${qi+1} of ${QUIZ.length}</h3><button class="pill-btn" id="closeDlg">✕</button></div>
     <div class="dlg-b">
@@ -223,14 +240,20 @@ $('osSeg').addEventListener('click', e => {
   renderStream();
   renderStory();
   if (typeof drawRadar === 'function') drawRadar();
+  renderStory();
+  if (typeof drawRadar === 'function') drawRadar();
 });
 $('streamList').addEventListener('click', e => {
   const b = e.target.closest('[data-id]'); if (!b) return;
   S.selId = +b.dataset.id; renderStream();
   renderStory();
   if (typeof drawRadar === 'function') drawRadar();
+  renderStory();
+  if (typeof drawRadar === 'function') drawRadar();
 });
 $('searchInput').addEventListener('input', e => { S.q = e.target.value; renderStream();
+  renderStory();
+  if (typeof drawRadar === 'function') drawRadar();
   renderStory();
   if (typeof drawRadar === 'function') drawRadar(); });
 $('modeSimple').onclick = () => { S.mode = 'simple'; renderAll(); };
