@@ -5,6 +5,8 @@ const S = {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const sf = (s, k) => (typeof SCAM_I18N !== 'undefined' && SCAM_I18N[S.lang] && SCAM_I18N[S.lang][s.id] && SCAM_I18N[S.lang][s.id][k]) || s[k];
+const t = k => (UI[S.lang] && UI[S.lang][k]) || UI.en[k];
+
 function renderStory(){
   const arr = (typeof STORY_I18N !== 'undefined' && STORY_I18N[S.lang]) || (typeof STORY_I18N !== 'undefined' && STORY_I18N.en);
   if (!arr) return;
@@ -19,7 +21,6 @@ function renderStory(){
     if (ht && d.hint) ht.textContent = d.hint;
   });
 }
-const t = k => (UI[S.lang] && UI[S.lang][k]) || UI.en[k];
 
 function showToast(msg){
   const el = $('toast');
@@ -35,7 +36,7 @@ function getFiltered(){
     if (S.persona !== 'all' && s.persona !== S.persona) return false;
     if (S.os !== 'all' && !s.os.includes(S.os)) return false;
     if (q) {
-      const hay = (s.title + ' ' + (s.title_te||'') + ' ' + s.entry + ' ' + s.mockText + ' ' + s.persona).toLowerCase();
+      const hay = (s.title + ' ' + sf(s,'title') + ' ' + sf(s,'entry') + ' ' + s.mockText + ' ' + s.persona).toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -82,7 +83,7 @@ function renderStage(s){
   const pObj = PERSONAS.find(p => p.id === s.persona);
   const title = sf(s, 'title');
   const osLabel = s.os.map(o => o==='android' ? '🤖 Android' : '🍎 iOS').join(' · ');
-  const waText = encodeURIComponent(`⚠️ Scam Alert: ${s.title}\n❌ ${s.dont}\n✅ ${s.do}\n🚨 If scammed, call 1930.`);
+  const waText = encodeURIComponent(`⚠️ Scam Alert: ${title}\n❌ ${sf(s,'dont')}\n✅ ${sf(s,'do')}\n🚨 If scammed, call 1930.`);
   $('stagePanel').innerHTML = `
     <div class="stage-top">
       <div>
@@ -109,7 +110,7 @@ function renderStage(s){
           <div>${esc(s.mockText).replace(/\n/g,'<br>')}</div>
           <div class="msg-cta">${esc(s.mockCta)}</div>
         </div>
-        <div class="phone-warn"><span>💡</span><span>${esc(sf(s,'warn'))}</span></div>
+        <div class="phone-warn"><span>💡</span><span>${esc(sf(s,'warn') || s.mockWarn)}</span></div>
       </div>
 
       <div class="journey">
@@ -152,8 +153,6 @@ function renderAll(){
   $('sosBtnTxt').textContent = t('sosBtn');
   renderPersonas();
   renderStream();
-  renderStory();
-  if (typeof drawRadar === 'function') drawRadar();
   renderStory();
   if (typeof drawRadar === 'function') drawRadar();
 }
@@ -201,7 +200,8 @@ function openQuiz(){
     $('retryQuiz').onclick = () => { qi = 0; qScore = 0; openQuiz(); };
     return;
   }
-  const cur = QUIZ[qi]; const qLoc = (typeof QUIZ_I18N !== 'undefined' && QUIZ_I18N[S.lang] && QUIZ_I18N[S.lang][qi]) || cur; const qLoc = (typeof QUIZ_I18N !== 'undefined' && QUIZ_I18N[S.lang] && QUIZ_I18N[S.lang][qi]) || cur;
+  const cur = QUIZ[qi];
+  const qLoc = (typeof QUIZ_I18N !== 'undefined' && QUIZ_I18N[S.lang] && QUIZ_I18N[S.lang][qi]) || cur;
   $('modalBody').innerHTML = `
     <div class="dlg-h"><h3>🎯 Question ${qi+1} of ${QUIZ.length}</h3><button class="pill-btn" id="closeDlg">✕</button></div>
     <div class="dlg-b">
@@ -228,7 +228,6 @@ function openQuiz(){
   };
 }
 
-// Event Listeners
 $('personaTabs').addEventListener('click', e => {
   const b = e.target.closest('[data-persona]'); if (!b) return;
   S.persona = b.dataset.persona; renderAll();
@@ -238,24 +237,12 @@ $('osSeg').addEventListener('click', e => {
   S.os = b.dataset.os;
   $('osSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.os === S.os));
   renderStream();
-  renderStory();
-  if (typeof drawRadar === 'function') drawRadar();
-  renderStory();
-  if (typeof drawRadar === 'function') drawRadar();
 });
 $('streamList').addEventListener('click', e => {
   const b = e.target.closest('[data-id]'); if (!b) return;
   S.selId = +b.dataset.id; renderStream();
-  renderStory();
-  if (typeof drawRadar === 'function') drawRadar();
-  renderStory();
-  if (typeof drawRadar === 'function') drawRadar();
 });
-$('searchInput').addEventListener('input', e => { S.q = e.target.value; renderStream();
-  renderStory();
-  if (typeof drawRadar === 'function') drawRadar();
-  renderStory();
-  if (typeof drawRadar === 'function') drawRadar(); });
+$('searchInput').addEventListener('input', e => { S.q = e.target.value; renderStream(); });
 $('modeSimple').onclick = () => { S.mode = 'simple'; renderAll(); };
 $('modeTech').onclick = () => { S.mode = 'tech'; renderAll(); };
 $('langSel').onchange = e => { S.lang = e.target.value; renderAll(); };
