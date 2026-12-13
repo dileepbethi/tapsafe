@@ -8,3 +8,4 @@ Covers Parents, Students, Salaried Employees, Gig Workers, and Freelancers in En
 - css/       : Stylesheets
 - js/        : 3D scene, radar chart, and scam explorer
 - data/      : Scam scenarios and official stats
+https://tapsafe.bethidileep017.workers.dev
