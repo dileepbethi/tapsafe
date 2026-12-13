@@ -98,31 +98,3 @@ document.addEventListener('click', e => {
   drawRadar();
 });
 drawRadar();
-
-});
-$('osSeg').addEventListener('click', e => {
-  const b = e.target.closest('[data-os]'); if (!b) return;
-  S.os = b.dataset.os;
-  $('osSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.os === S.os));
-  renderStream();
-});
-$('streamList').addEventListener('click', e => {
-  const b = e.target.closest('[data-id]'); if (!b) return;
-  S.selId = +b.dataset.id; renderStream();
-});
-$('searchInput').addEventListener('input', e => { S.q = e.target.value; renderStream(); });
-$('modeSimple').onclick = () => { S.mode = 'simple'; renderAll(); };
-$('modeTech').onclick = () => { S.mode = 'tech'; renderAll(); };
-$('langSel').onchange = e => { S.lang = e.target.value; renderAll(); };
-$('themeBtn').onclick = () => {
-  S.theme = S.theme === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = S.theme;
-};
-$('sosOpenBtn').onclick = openSOS;
-$('mobSos').onclick = openSOS;
-$('quizOpenBtn').onclick = () => { qi = 0; qScore = 0; openQuiz(); };
-$('mobQuiz').onclick = () => { qi = 0; qScore = 0; openQuiz(); };
-$('modal').addEventListener('click', e => { if (e.target === $('modal')) $('modal').close(); });
-$('modal').addEventListener('close', () => { try{speechSynthesis.cancel();}catch(e){} });
-
-renderAll();
