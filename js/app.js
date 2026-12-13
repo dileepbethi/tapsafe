@@ -137,6 +137,8 @@ function renderAll(){
   $('sosBtnTxt').textContent = t('sosBtn');
   renderPersonas();
   renderStream();
+  renderStory();
+  if (typeof drawRadar === 'function') drawRadar();
 }
 
 function openSOS(){
@@ -182,12 +184,12 @@ function openQuiz(){
     $('retryQuiz').onclick = () => { qi = 0; qScore = 0; openQuiz(); };
     return;
   }
-  const cur = QUIZ[qi];
+  const cur = QUIZ[qi]; const qLoc = (typeof QUIZ_I18N !== 'undefined' && QUIZ_I18N[S.lang] && QUIZ_I18N[S.lang][qi]) || cur;
   $('modalBody').innerHTML = `
     <div class="dlg-h"><h3>🎯 Question ${qi+1} of ${QUIZ.length}</h3><button class="pill-btn" id="closeDlg">✕</button></div>
     <div class="dlg-b">
       <div class="meter"><i style="width:${qi/QUIZ.length*100}%"></i></div>
-      <p style="font-size:1.05rem;font-weight:600;margin:4px 0">${esc(cur.q)}</p>
+      <p style="font-size:1.05rem;font-weight:600;margin:4px 0">${esc(qLoc.q)}</p>
       <div style="display:flex;gap:10px" id="qBtns">
         <button class="pill-btn sos-btn" data-ans="1">🚫 Scam</button>
         <button class="pill-btn" style="background:var(--ok);color:#fff;border-color:var(--ok)" data-ans="0">✅ Safe</button>
@@ -203,7 +205,7 @@ function openQuiz(){
     $('qBtns').querySelectorAll('button').forEach(x => x.disabled = true);
     $('qFeedback').innerHTML = `
       <p style="font-weight:700;color:${right?'var(--ok)':'var(--danger)'}">${right?'✔ Correct!':'✘ Careful — that was a '+(cur.scam?'Scam':'Safe action')}</p>
-      <p style="margin:0 0 12px;color:var(--muted);font-size:.9rem">${esc(cur.why)}</p>
+      <p style="margin:0 0 12px;color:var(--muted);font-size:.9rem">${esc(qLoc.why)}</p>
       <button class="pill-btn" id="nextQ">${qi===QUIZ.length-1?'See Score':'Next →'}</button>`;
     $('nextQ').onclick = () => { qi++; openQuiz(); };
   };
@@ -219,12 +221,18 @@ $('osSeg').addEventListener('click', e => {
   S.os = b.dataset.os;
   $('osSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.os === S.os));
   renderStream();
+  renderStory();
+  if (typeof drawRadar === 'function') drawRadar();
 });
 $('streamList').addEventListener('click', e => {
   const b = e.target.closest('[data-id]'); if (!b) return;
   S.selId = +b.dataset.id; renderStream();
+  renderStory();
+  if (typeof drawRadar === 'function') drawRadar();
 });
-$('searchInput').addEventListener('input', e => { S.q = e.target.value; renderStream(); });
+$('searchInput').addEventListener('input', e => { S.q = e.target.value; renderStream();
+  renderStory();
+  if (typeof drawRadar === 'function') drawRadar(); });
 $('modeSimple').onclick = () => { S.mode = 'simple'; renderAll(); };
 $('modeTech').onclick = () => { S.mode = 'tech'; renderAll(); };
 $('langSel').onchange = e => { S.lang = e.target.value; renderAll(); };
