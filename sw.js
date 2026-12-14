@@ -1,4 +1,4 @@
-const CACHE = 'tapsafe-v9';
+const CACHE = 'tapsafe-v10';
 const ASSETS = ['./','./index.html','./css/style.css','./data/scams.js','./data/i18n.js','./js/app.js','./js/radar.js','./js/scene3d.js'];
 self.addEventListener('install', e => {
   self.skipWaiting();
